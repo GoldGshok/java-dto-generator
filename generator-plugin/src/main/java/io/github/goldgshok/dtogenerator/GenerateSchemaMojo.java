@@ -24,6 +24,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 
 import java.io.File;
 import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.List;
 
 @Mojo(name = "generate-dto", defaultPhase = org.apache.maven.plugins.annotations.LifecyclePhase.GENERATE_SOURCES)
@@ -38,7 +39,15 @@ public class GenerateSchemaMojo extends AbstractMojo {
         try {
             var objectMapper = createObjectMapper();
             var generatorProperties = getGeneratorProperties();
-            var schemaLoader = new SchemaLoader(objectMapper, HttpClient.newHttpClient());
+            // HTTP/2 (the JDK client default) upgrades plain-text connections to h2c; some
+            // registry load balancers answer the upgrade request with a 400 and a never
+            // terminated chunked body, which makes the client hang forever (the request
+            // timeout never fires on this path). Plain HTTP/1.1 avoids the upgrade at all.
+            var httpClient = HttpClient.newBuilder()
+                    .version(HttpClient.Version.HTTP_1_1)
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .build();
+            var schemaLoader = new SchemaLoader(objectMapper, httpClient);
             var supportRegistry = getSupportRegistry();
             var schemaResolver = new SchemaResolver(supportRegistry);
             var javaFileWriter = new JavaFileWriter();
