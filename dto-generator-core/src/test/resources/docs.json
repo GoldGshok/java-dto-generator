@@ -1,0 +1,610 @@
+{
+  "asyncapi" : "3.0.0",
+  "info" : {
+    "title" : "garage",
+    "version" : "${project.version}",
+    "x-generator" : "springwolf"
+  },
+  "defaultContentType" : "application/json",
+  "servers" : {
+    "rabbit" : {
+      "host" : "localhost:5672",
+      "protocol" : "amqp"
+    }
+  },
+  "channels" : {
+    "car.published" : {
+      "address" : "car.published",
+      "messages" : {
+        "com.example.garage.dto.CarDto" : {
+          "$ref" : "#/components/messages/com.example.garage.dto.CarDto"
+        }
+      },
+      "bindings" : { }
+    },
+    "maintenance.reported" : {
+      "address" : "maintenance.reported",
+      "messages" : {
+        "com.example.garage.dto.MaintenanceDto" : {
+          "$ref" : "#/components/messages/com.example.garage.dto.MaintenanceDto"
+        }
+      },
+      "bindings" : { }
+    },
+    "telemetry.collected" : {
+      "address" : "telemetry.collected",
+      "messages" : {
+        "com.example.garage.dto.TelemetryDto" : {
+          "$ref" : "#/components/messages/com.example.garage.dto.TelemetryDto"
+        }
+      },
+      "bindings" : { }
+    },
+    "inspection-report.submitted" : {
+      "address" : "inspection-report.submitted",
+      "messages" : {
+        "com.example.garage.dto.InspectionReportDto" : {
+          "$ref" : "#/components/messages/com.example.garage.dto.InspectionReportDto"
+        }
+      },
+      "bindings" : { }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "HeadersNotDocumented" : {
+        "title" : "HeadersNotDocumented",
+        "type" : "object",
+        "properties" : { },
+        "description" : "There can be headers, but they are not explicitly documented.",
+        "examples" : [ { } ]
+      },
+      "com.example.garage.dto.MaintenanceDto" : {
+        "title" : "MaintenanceDto",
+        "type" : "object",
+        "properties" : {
+          "carId" : {
+            "type" : "string",
+            "description" : "Car ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea422" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "mechanicId" : {
+            "type" : "string",
+            "description" : "Mechanic ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea420" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "serviceTypesId" : {
+            "type" : "array",
+            "description" : "Service type IDs",
+            "examples" : [ [ 1, 2, 3 ] ],
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "x-java-type" : "java.lang.Integer"
+            },
+            "x-java-type" : "java.util.List<java.lang.Integer>"
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "description" : "Currency code",
+            "examples" : [ "RUB" ],
+            "x-java-type" : "java.lang.String"
+          },
+          "deleted" : {
+            "type" : "boolean",
+            "description" : "Deletion flag (true = deleted)",
+            "x-java-type" : "java.lang.Boolean"
+          },
+          "actual" : {
+            "type" : "integer",
+            "description" : "Actual value",
+            "format" : "int64",
+            "examples" : [ 3000 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "month" : {
+            "type" : "integer",
+            "description" : "Task month",
+            "format" : "int32",
+            "examples" : [ 8 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Task note",
+            "x-java-type" : "java.lang.String"
+          },
+          "branchId" : {
+            "type" : "string",
+            "description" : "Branch ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea421" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "planned" : {
+            "type" : "integer",
+            "description" : "Planned value",
+            "format" : "int64",
+            "examples" : [ 3000 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "quarter" : {
+            "type" : "integer",
+            "description" : "Quarter",
+            "format" : "int32",
+            "examples" : [ 3 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "relatedTypeId" : {
+            "type" : "integer",
+            "description" : "Related task type ID",
+            "format" : "int32",
+            "examples" : [ 53 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "typeId" : {
+            "type" : "integer",
+            "description" : "Task type ID",
+            "format" : "int32",
+            "examples" : [ 0 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "updateDate" : {
+            "deprecated" : true,
+            "type" : "string",
+            "format" : "date-time",
+            "x-java-type" : "java.time.LocalDateTime"
+          },
+          "updateTimestamp" : {
+            "type" : "string",
+            "description" : "Last update timestamp",
+            "format" : "date-time",
+            "examples" : [ "2022-02-24T05:00:00Z" ],
+            "x-java-type" : "java.time.Instant"
+          },
+          "uuid" : {
+            "type" : "string",
+            "description" : "Task ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea419" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "weight" : {
+            "type" : "integer",
+            "description" : "Task weight (percent)",
+            "format" : "int32",
+            "examples" : [ 50 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "year" : {
+            "type" : "integer",
+            "description" : "Year",
+            "format" : "int32",
+            "examples" : [ 2026 ],
+            "x-java-type" : "java.lang.Integer"
+          }
+        },
+        "description" : "Maintenance task message",
+        "examples" : [ {
+          "carId" : "21269dab-c40a-4d32-9a85-fdb4200ea422",
+          "mechanicId" : "21269dab-c40a-4d32-9a85-fdb4200ea420",
+          "serviceTypesId" : "[1, 2, 3]",
+          "currencyCode" : "RUB",
+          "deleted" : true,
+          "actual" : 3000,
+          "month" : 8,
+          "note" : "string",
+          "branchId" : "21269dab-c40a-4d32-9a85-fdb4200ea421",
+          "planned" : 3000,
+          "quarter" : 3,
+          "relatedTypeId" : 53,
+          "typeId" : 0,
+          "updateDate" : "2015-07-20T15:49:04-07:00",
+          "updateTimestamp" : "2022-02-24T05:00:00Z",
+          "uuid" : "21269dab-c40a-4d32-9a85-fdb4200ea419",
+          "weight" : 50,
+          "year" : 2026
+        } ],
+        "required" : [ "currencyCode", "deleted", "planned", "typeId", "updateTimestamp", "uuid", "weight", "year" ]
+      },
+      "com.example.garage.dto.TelemetryDto" : {
+        "title" : "TelemetryDto",
+        "type" : "object",
+        "properties" : {
+          "mileageTotalKm" : {
+            "type" : "integer",
+            "description" : "Total distance travelled in a month",
+            "format" : "int64",
+            "examples" : [ 20 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "hardBrakingCount" : {
+            "type" : "integer",
+            "description" : "Number of hard braking events in a month",
+            "format" : "int64",
+            "examples" : [ 3 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "overspeedCount" : {
+            "type" : "integer",
+            "description" : "Number of overspeed events in a month",
+            "format" : "int64",
+            "examples" : [ 2 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "carUuid" : {
+            "type" : "string",
+            "description" : "Car ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea419" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "fuelSpentLiters" : {
+            "type" : "integer",
+            "description" : "Fuel consumed since the beginning of the year",
+            "format" : "int64",
+            "x-java-type" : "java.lang.Long"
+          },
+          "month" : {
+            "type" : "integer",
+            "description" : "Month of the telemetry snapshot",
+            "format" : "int32",
+            "examples" : [ 3 ],
+            "x-java-type" : "int"
+          },
+          "updateDate" : {
+            "deprecated" : true,
+            "type" : "string",
+            "format" : "date-time",
+            "x-java-type" : "java.time.LocalDateTime"
+          },
+          "updateTimestamp" : {
+            "type" : "string",
+            "description" : "Telemetry collection time, not stored in the system",
+            "format" : "date-time",
+            "examples" : [ "2024-03-29T10:57:10.123Z" ],
+            "x-java-type" : "java.time.Instant"
+          },
+          "uuid" : {
+            "type" : "string",
+            "description" : "Random ID, not stored in the system",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea419" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "year" : {
+            "type" : "integer",
+            "description" : "Year of the telemetry snapshot",
+            "format" : "int32",
+            "examples" : [ 2024 ],
+            "x-java-type" : "int"
+          }
+        },
+        "description" : "Telemetry message",
+        "examples" : [ {
+          "mileageTotalKm" : 20,
+          "hardBrakingCount" : 3,
+          "overspeedCount" : 2,
+          "carUuid" : "21269dab-c40a-4d32-9a85-fdb4200ea419",
+          "fuelSpentLiters" : 0,
+          "month" : 3,
+          "updateDate" : "2015-07-20T15:49:04-07:00",
+          "updateTimestamp" : "2024-03-29T10:57:10.123Z",
+          "uuid" : "21269dab-c40a-4d32-9a85-fdb4200ea419",
+          "year" : 2024
+        } ]
+      },
+      "com.example.garage.dto.CarDto" : {
+        "title" : "CarDto",
+        "type" : "object",
+        "properties" : {
+          "serviceCount" : {
+            "type" : "integer",
+            "description" : "Number of services in the period",
+            "format" : "int32",
+            "examples" : [ 5 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "maintenanceCost" : {
+            "type" : "number",
+            "description" : "Maintenance cost for the period",
+            "examples" : [ 6000.0 ],
+            "x-java-type" : "java.math.BigDecimal"
+          },
+          "period" : {
+            "type" : "string",
+            "description" : "Period - always the first day of a month",
+            "format" : "date",
+            "examples" : [ "2023-10-01T00:00:00.000+00:00" ],
+            "x-java-type" : "java.time.LocalDate"
+          },
+          "inspectionCount" : {
+            "type" : "integer",
+            "description" : "Number of inspections in the period",
+            "format" : "int32",
+            "examples" : [ 20 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "forSale" : {
+            "type" : "boolean",
+            "description" : "For sale flag (true = for sale)",
+            "examples" : [ true ],
+            "x-java-type" : "boolean"
+          },
+          "updateDate" : {
+            "deprecated" : true,
+            "type" : "string",
+            "format" : "date-time",
+            "x-java-type" : "java.time.LocalDateTime"
+          },
+          "updateTimestamp" : {
+            "type" : "string",
+            "description" : "Last update timestamp",
+            "format" : "date-time",
+            "examples" : [ "2022-12-14T10:57:10.123Z" ],
+            "x-java-type" : "java.time.Instant"
+          },
+          "uuid" : {
+            "type" : "string",
+            "description" : "Car ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea419" ],
+            "x-java-type" : "java.util.UUID"
+          }
+        },
+        "description" : "Car message",
+        "examples" : [ {
+          "serviceCount" : 5,
+          "maintenanceCost" : 6000,
+          "period" : "2023-10-01",
+          "inspectionCount" : 20,
+          "forSale" : true,
+          "updateDate" : "2015-07-20T15:49:04-07:00",
+          "updateTimestamp" : "2022-12-14T10:57:10.123Z",
+          "uuid" : "21269dab-c40a-4d32-9a85-fdb4200ea419"
+        } ]
+      },
+      "com.example.garage.dto.InspectionReportDto" : {
+        "title" : "InspectionReportDto",
+        "type" : "object",
+        "properties" : {
+          "actual" : {
+            "type" : "integer",
+            "description" : "Actual value",
+            "format" : "int64",
+            "examples" : [ 3000 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "percent" : {
+            "type" : "integer",
+            "description" : "Inspection completion percent",
+            "format" : "int32",
+            "examples" : [ 126 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "payout" : {
+            "type" : "integer",
+            "description" : "Payout amount in the task currency",
+            "format" : "int64",
+            "examples" : [ 3000 ],
+            "x-java-type" : "java.lang.Long"
+          },
+          "totalPercent" : {
+            "type" : "integer",
+            "description" : "Total payout percent",
+            "format" : "int32",
+            "examples" : [ 120 ],
+            "x-java-type" : "java.lang.Integer"
+          },
+          "updateDate" : {
+            "deprecated" : true,
+            "type" : "string",
+            "format" : "date-time",
+            "x-java-type" : "java.time.LocalDateTime"
+          },
+          "updateTimestamp" : {
+            "type" : "string",
+            "description" : "Last update timestamp",
+            "format" : "date-time",
+            "examples" : [ "2022-02-24T05:00:00Z" ],
+            "x-java-type" : "java.time.Instant"
+          },
+          "uuid" : {
+            "type" : "string",
+            "description" : "Task ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea419" ],
+            "x-java-type" : "java.util.UUID"
+          }
+        },
+        "description" : "Inspection report message",
+        "examples" : [ {
+          "actual" : 3000,
+          "percent" : 126,
+          "payout" : 3000,
+          "totalPercent" : 120,
+          "updateDate" : "2015-07-20T15:49:04-07:00",
+          "updateTimestamp" : "2022-02-24T05:00:00Z",
+          "uuid" : "21269dab-c40a-4d32-9a85-fdb4200ea419"
+        } ],
+        "required" : [ "updateTimestamp", "uuid" ]
+      }
+    },
+    "messages" : {
+      "com.example.garage.dto.MaintenanceDto" : {
+        "headers" : {
+          "$ref" : "#/components/schemas/HeadersNotDocumented"
+        },
+        "payload" : {
+          "schemaFormat" : "application/vnd.aai.asyncapi+json;version=3.0.0",
+          "schema" : {
+            "$ref" : "#/components/schemas/com.example.garage.dto.MaintenanceDto"
+          }
+        },
+        "name" : "com.example.garage.dto.MaintenanceDto",
+        "title" : "MaintenanceDto",
+        "bindings" : {
+          "amqp" : {
+            "bindingVersion" : "0.3.0"
+          }
+        }
+      },
+      "com.example.garage.dto.TelemetryDto" : {
+        "headers" : {
+          "$ref" : "#/components/schemas/HeadersNotDocumented"
+        },
+        "payload" : {
+          "schemaFormat" : "application/vnd.aai.asyncapi+json;version=3.0.0",
+          "schema" : {
+            "$ref" : "#/components/schemas/com.example.garage.dto.TelemetryDto"
+          }
+        },
+        "name" : "com.example.garage.dto.TelemetryDto",
+        "title" : "TelemetryDto",
+        "bindings" : {
+          "amqp" : {
+            "bindingVersion" : "0.3.0"
+          }
+        }
+      },
+      "com.example.garage.dto.CarDto" : {
+        "headers" : {
+          "$ref" : "#/components/schemas/HeadersNotDocumented"
+        },
+        "payload" : {
+          "schemaFormat" : "application/vnd.aai.asyncapi+json;version=3.0.0",
+          "schema" : {
+            "$ref" : "#/components/schemas/com.example.garage.dto.CarDto"
+          }
+        },
+        "name" : "com.example.garage.dto.CarDto",
+        "title" : "CarDto",
+        "bindings" : {
+          "amqp" : {
+            "bindingVersion" : "0.3.0"
+          }
+        }
+      },
+      "com.example.garage.dto.InspectionReportDto" : {
+        "headers" : {
+          "$ref" : "#/components/schemas/HeadersNotDocumented"
+        },
+        "payload" : {
+          "schemaFormat" : "application/vnd.aai.asyncapi+json;version=3.0.0",
+          "schema" : {
+            "$ref" : "#/components/schemas/com.example.garage.dto.InspectionReportDto"
+          }
+        },
+        "name" : "com.example.garage.dto.InspectionReportDto",
+        "title" : "InspectionReportDto",
+        "bindings" : {
+          "amqp" : {
+            "bindingVersion" : "0.3.0"
+          }
+        }
+      }
+    }
+  },
+  "operations" : {
+    "car.published_send_publish" : {
+      "action" : "send",
+      "channel" : {
+        "$ref" : "#/channels/car.published"
+      },
+      "title" : "car.published_send",
+      "description" : "Publishes car data",
+      "bindings" : {
+        "amqp" : {
+          "expiration" : 0,
+          "cc" : [ ],
+          "priority" : 0,
+          "deliveryMode" : 1,
+          "mandatory" : false,
+          "bcc" : [ ],
+          "timestamp" : false,
+          "ack" : false,
+          "bindingVersion" : "0.3.0"
+        }
+      },
+      "messages" : [ {
+        "$ref" : "#/channels/car.published/messages/com.example.garage.dto.CarDto"
+      } ]
+    },
+    "maintenance.reported_send_publish" : {
+      "action" : "send",
+      "channel" : {
+        "$ref" : "#/channels/maintenance.reported"
+      },
+      "title" : "maintenance.reported_send",
+      "description" : "Publishes maintenance data",
+      "bindings" : {
+        "amqp" : {
+          "expiration" : 0,
+          "cc" : [ ],
+          "priority" : 0,
+          "deliveryMode" : 1,
+          "mandatory" : false,
+          "bcc" : [ ],
+          "timestamp" : false,
+          "ack" : false,
+          "bindingVersion" : "0.3.0"
+        }
+      },
+      "messages" : [ {
+        "$ref" : "#/channels/maintenance.reported/messages/com.example.garage.dto.MaintenanceDto"
+      } ]
+    },
+    "telemetry.collected_send_publish" : {
+      "action" : "send",
+      "channel" : {
+        "$ref" : "#/channels/telemetry.collected"
+      },
+      "title" : "telemetry.collected_send",
+      "description" : "Publishes telemetry data",
+      "bindings" : {
+        "amqp" : {
+          "expiration" : 0,
+          "cc" : [ ],
+          "priority" : 0,
+          "deliveryMode" : 1,
+          "mandatory" : false,
+          "bcc" : [ ],
+          "timestamp" : false,
+          "ack" : false,
+          "bindingVersion" : "0.3.0"
+        }
+      },
+      "messages" : [ {
+        "$ref" : "#/channels/telemetry.collected/messages/com.example.garage.dto.TelemetryDto"
+      } ]
+    },
+    "inspection-report.submitted_send_publish" : {
+      "action" : "send",
+      "channel" : {
+        "$ref" : "#/channels/inspection-report.submitted"
+      },
+      "title" : "inspection-report.submitted_send",
+      "description" : "Publishes inspection report data",
+      "bindings" : {
+        "amqp" : {
+          "expiration" : 0,
+          "cc" : [ ],
+          "priority" : 0,
+          "deliveryMode" : 1,
+          "mandatory" : false,
+          "bcc" : [ ],
+          "timestamp" : false,
+          "ack" : false,
+          "bindingVersion" : "0.3.0"
+        }
+      },
+      "messages" : [ {
+        "$ref" : "#/channels/inspection-report.submitted/messages/com.example.garage.dto.InspectionReportDto"
+      } ]
+    }
+  }
+}
