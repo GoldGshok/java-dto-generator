@@ -19,7 +19,6 @@ import lombok.Setter;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 
-import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 
@@ -27,7 +26,6 @@ import java.io.File;
 import java.net.http.HttpClient;
 import java.util.List;
 
-@Execute(goal = "generate-dto")
 @Mojo(name = "generate-dto", defaultPhase = org.apache.maven.plugins.annotations.LifecyclePhase.GENERATE_SOURCES)
 public class GenerateSchemaMojo extends AbstractMojo {
 
