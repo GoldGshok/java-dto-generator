@@ -38,21 +38,21 @@ public class TypeResolver {
             return new TypeResolution(TypeNameParser.parse(overrideType, fieldPath), List.of());
         }
 
-        // 2. Resolve type from x-java-type schema extension
-        var xJavaType = field.get(X_JAVA_TYPE);
-        if (xJavaType != null && xJavaType.isTextual() && !xJavaType.asText().isBlank()) {
-            return new TypeResolution(TypeNameParser.parse(xJavaType.asText(), fieldPath), List.of());
-        }
-
-        // 3. Resolve ref object
+        // 2. Resolve ref object
         if (field.has("$ref")) {
             return resolveRef(field.get("$ref").asText(), fieldPath);
         }
 
-        // 4. Resolve enum
+        // 3. Resolve enum
         if (isEnum(field)) {
             return new TypeResolution(ClassName.get(context.getBasePackage(), nestedName),
                     List.of(new GenerationTask(nestedName, null, field, null)));
+        }
+
+        // 4. Resolve type from x-java-type schema extension
+        var xJavaType = field.get(X_JAVA_TYPE);
+        if (xJavaType != null && xJavaType.isTextual() && !xJavaType.asText().isBlank()) {
+            return new TypeResolution(TypeNameParser.parse(xJavaType.asText(), fieldPath), List.of());
         }
 
         // 5. Resolve primitive, array, object types
