@@ -14,7 +14,7 @@ Swagger annotations and custom Jackson serializers/deserializers for dates and l
 ## Requirements
 
 - Java 25+
-- Maven 3.6.3+
+- Maven 3.9.15+
 
 ## Usage
 
