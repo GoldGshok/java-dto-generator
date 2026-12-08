@@ -90,6 +90,13 @@ right in the schema instead of listing every ambiguous field in `type-overrides`
     "x-java-type" : "java.lang.Integer"
   },
   "x-java-type" : "java.util.List<java.lang.Integer>"
+},
+"sellers" : {
+  "type" : "array",
+  "items" : { 
+    "$ref" : "#/components/schemas/com.example.garage.dto.SellerDto"
+  },
+  "x-java-type" : "java.util.List<com.example.garage.dto.SellerDto>"
 }
 ```
 
@@ -97,6 +104,10 @@ Rules:
 
 - `type-overrides` from the configuration wins over `x-java-type`, which in turn wins over the
   default `type`/`format` resolution;
+- the extension only refines fields whose structure the schema leaves unspecified: for fields
+  with `$ref`, `enum`, array `items` or object `properties`/`additionalProperties` (a schema)
+  the schema structure wins, so `sellers` above becomes `List<SellerDto>` referencing the class
+  generated into `output-package` rather than the source-service class named in the extension;
 - can be placed on any property, as well as on array `items` (element type) and
   `additionalProperties` (map value type);
 - supports primitives, simple and fully-qualified class names, nested classes and parameterized
