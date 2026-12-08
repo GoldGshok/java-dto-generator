@@ -142,11 +142,14 @@ Releases are automated with [git-cliff](https://git-cliff.org/) and
 
 - `feat:` triggers a **minor** version bump, `fix:` a **patch** bump, and a breaking change
   (`feat!`/`fix!` or a `BREAKING CHANGE:` footer) a **major** bump;
-- when such commits land on `main`, the `release` workflow verifies the build, computes the next
-  version, updates it in every `pom.xml`, prepends the entry to `CHANGELOG.md`, creates the tag and
-  publishes a GitHub Release;
 - any other included commit (`docs:`, `refactor:`, `perf:`) produces a **patch** release;
-  `chore:`, `style:` and `test:` commits are skipped and never trigger a release.
+  `chore:`, `style:` and `test:` commits are skipped and never trigger a release;
+- when such commits land on `main`, the `release` workflow verifies the build, computes the next
+  version, updates it in every `pom.xml`, prepends the entry to `CHANGELOG.md` and opens a
+  **release pull request**;
+- merging that pull request (it goes through the usual branch-protection reviews) makes the
+  workflow tag the release commit, publish the GitHub Release and deploy the artifacts to
+  Maven Central.
 
 ## License
 

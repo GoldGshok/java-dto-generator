@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -44,6 +45,14 @@ jobs:
           GITHUB_REPO: ${{ github.repository }}
           OUTPUT: /tmp/git-cliff-output.md
 
+      # The step reacts to the state of main:
+      #   - the top changelog entry is not tagged: the release pull request was merged --
+      #     tag its release commit, publish the GitHub Release and report the version to
+      #     the publish job below;
+      #   - there are unreleased conventional commits: bump the version in every pom,
+      #     prepend the changelog entry and open (or refresh) a release pull request.
+      #     Tags and GitHub Releases are only created after that pull request is merged,
+      #     so main is never pushed to directly and no tag can dangle.
       - name: Release
         id: ver
         env:
@@ -56,16 +65,47 @@ jobs:
           NOTES=$(printf '%s' "$CONTENT" | sed -e '/./,$!d' -e 's/[[:space:]]*$//')
 
           NEXT=$(printf '%s\n' "$NOTES" | sed -nE '1s/^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - .*/\1/p')
-          CURRENT=$(git describe --tags --abbrev=0 2>/dev/null || true)
 
-          if [ -z "$NEXT" ] || [ "$NEXT" = "$CURRENT" ]; then
-            echo "Nothing to release (next='$NEXT', current='$CURRENT')"
-            echo "released=false" >> "$GITHUB_OUTPUT"
+          echo "released=false" >> "$GITHUB_OUTPUT"
+
+          # version of the changelog's top entry (set once a release PR has been merged)
+          TOP=$(sed -nE '1s/^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - .*/\1/p' CHANGELOG.md)
+
+          tag_exists() { git rev-parse -q --verify "refs/tags/$1" >/dev/null; }
+
+          # a release entry has landed on main through its pull request: finalize it
+          if [ -n "$TOP" ] && ! tag_exists "$TOP"; then
+            echo "Finalizing release $TOP"
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "next=$TOP" >> "$GITHUB_OUTPUT"
+
+            RELEASE_COMMIT=$(git log --no-merges --format='%H%x09%s' \
+              | awk -F'\t' -v v="$TOP" '$2 == "chore(release): " v {print $1; exit}')
+            TARGET=${RELEASE_COMMIT:-$GITHUB_SHA}
+
+            git tag "$TOP" "$TARGET"
+            git push origin "refs/tags/$TOP"
+
+            START_LINE=$(grep -n -m1 -F "## [$TOP] " CHANGELOG.md | cut -d: -f1)
+            NEXT_HEADER=$(awk -v s="$START_LINE" 'NR > s && /^## \[/ {print NR; exit}' CHANGELOG.md)
+            if [ -n "$NEXT_HEADER" ]; then
+              RANGE="$START_LINE,$((NEXT_HEADER - 1))"
+            else
+              RANGE="$START_LINE,\$"
+            fi
+            sed -n "${RANGE}p" CHANGELOG.md \
+              | sed -e '/./,$!d' -e :a -e '/^\n*$/{$d;N;ba' -e '}' > /tmp/release-notes.md
+
+            gh release create "$TOP" --title "$TOP" --notes-file /tmp/release-notes.md
             exit 0
           fi
-          echo "released=true" >> "$GITHUB_OUTPUT"
-          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
-          echo "Releasing $CURRENT -> $NEXT"
+
+          # unreleased conventional commits: open (or refresh) the release pull request
+          if [ -z "$NEXT" ] || tag_exists "$NEXT"; then
+            echo "Nothing to release (next='$NEXT')"
+            exit 0
+          fi
+          echo "Preparing release pull request for $NEXT"
 
           # bump the version in the parent and module poms (one line per pom)
           ./mvnw -B -ntp org.codehaus.mojo:versions-maven-plugin:2.25.3:set \
@@ -75,19 +115,30 @@ jobs:
           printf '%s\n\n%s\n' "$NOTES" "$(cat CHANGELOG.md)" > CHANGELOG.md.new
           mv CHANGELOG.md.new CHANGELOG.md
 
-          # commit, tag and push
+          # commit and push the release branch
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md pom.xml dto-generator-core/pom.xml generator-plugin/pom.xml
-          git commit -m "chore(release): $NEXT [skip ci]"
-          git tag "$NEXT"
-          git push origin HEAD "refs/tags/$NEXT"
+          git commit -m "chore(release): $NEXT"
+          git push --force-with-lease origin "HEAD:refs/heads/release/$NEXT"
 
-          # GitHub Release with the generated notes
-          printf '%s\n' "$NOTES" > /tmp/release-notes.md
-          gh release create "$NEXT" --title "$NEXT" --notes-file /tmp/release-notes.md
+          # close release pull requests left over from a superseded version
+          gh pr list --state open --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("release/")) | select(.headRefName != "release/'"$NEXT"'") | .number' \
+            | while read -r pr; do gh pr close "$pr" || true; done
 
-  # Publishing to Maven Central. This workflow pushes the tag and creates the
+          # open or refresh the release pull request and enable auto-merge;
+          # branch protection still requires an approving review before it merges
+          if [ "$(gh pr list --head "release/$NEXT" --state open --json number --jq 'length')" -gt 0 ]; then
+            gh pr edit "release/$NEXT" --title "chore(release): $NEXT" --body "$NOTES"
+          else
+            gh pr create --base "$GITHUB_REF_NAME" --head "release/$NEXT" \
+              --title "chore(release): $NEXT" --body "$NOTES"
+          fi
+          gh pr merge "release/$NEXT" --auto --merge \
+            || echo "auto-merge is not enabled; merge the release pull request manually"
+
+  # Publishing to Maven Central. Finalization pushes the tag and creates the
   # GitHub Release with GITHUB_TOKEN, and events produced by GITHUB_TOKEN do
   # NOT trigger other workflows -- so publish.yml cannot rely on "on: release"
   # for automated releases and is invoked directly here instead. Manually
