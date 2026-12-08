@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -52,7 +53,13 @@ class GeneratorServiceIntegrationTest {
                       "updateDate": { "type": "string", "format": "date-time" },
                       "price": { "type": "number" },
                       "status": { "type": "string", "enum": ["NEW", "USED", "SOLD"] },
-                      "owner": { "$ref": "#/components/schemas/com.example.garage.dto.OwnerDto" }
+                      "forSale": { "type": "boolean", "x-java-type": "java.lang.Boolean" },
+                      "owner": { "$ref": "#/components/schemas/com.example.garage.dto.OwnerDto" },
+                      "sellers": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/com.example.garage.dto.SellerDto" },
+                        "x-java-type": "java.util.List<com.example.garage.dto.SellerDto>"
+                      }
                     }
                   },
                   "com.example.garage.dto.OwnerDto": {
@@ -60,6 +67,14 @@ class GeneratorServiceIntegrationTest {
                     "description": "Owner",
                     "properties": {
                       "name": { "type": "string" }
+                    }
+                  },
+                  "com.example.garage.dto.SellerDto": {
+                    "type": "object",
+                    "description": "Seller",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "externalId": { "type": "string", "x-java-type": "java.util.UUID" }
                     }
                   }
                 }
@@ -88,7 +103,7 @@ class GeneratorServiceIntegrationTest {
     }
 
     @Test
-    void generate_endToEnd_createsJavaFiles() {
+    void generate_endToEnd_createsJavaFiles() throws IOException {
         var generatorProperties = new GeneratorProperties();
         generatorProperties.setOutputDir("target/generated-test-dto");
         var target = new GeneratorProperties.SchemaTarget(
@@ -113,6 +128,13 @@ class GeneratorServiceIntegrationTest {
         var outputDir = Path.of("target", "generated-test-dto", "io", "github", "goldgshok", "dtogenerator", "itest");
         assertTrue(Files.exists(outputDir.resolve("CarDto.java")), "CarDto.java should be generated");
         assertTrue(Files.exists(outputDir.resolve("OwnerDto.java")), "OwnerDto.java should be generated");
+        assertTrue(Files.exists(outputDir.resolve("SellerDto.java")), "SellerDto.java should be generated via items $ref");
+
+        var carDto = Files.readString(outputDir.resolve("CarDto.java"));
+        assertTrue(carDto.contains("private List<SellerDto> sellers;"), "sellers should reference the generated SellerDto");
+        assertTrue(carDto.contains("private Boolean forSale;"), "scalar x-java-type should still be honored");
+        assertFalse(carDto.contains("import java.lang."), "java.lang types must not be imported");
+        assertFalse(carDto.contains("import com.example.garage.dto"), "source-service classes must not be imported");
     }
 
 }

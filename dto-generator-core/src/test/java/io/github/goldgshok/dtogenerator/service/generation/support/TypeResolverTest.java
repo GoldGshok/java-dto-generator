@@ -136,6 +136,90 @@ class TypeResolverTest {
     }
 
     @Test
+    void resolveType_arrayWithRefItemsAndXJavaType_refWins() {
+        // Given: the pin points to the source-service class, but the items $ref defines the structure
+        var refSchema = objectMapper.createObjectNode()
+                .put("type", "object")
+                .put("description", "seller");
+        context.getAllSchemas().put("com.example.garage.dto.SellerDto", refSchema);
+        var items = objectMapper.createObjectNode()
+                .put("$ref", "#/components/schemas/com.example.garage.dto.SellerDto");
+        var field = objectMapper.createObjectNode()
+                .put("type", "array")
+                .put("x-java-type", "java.util.List<com.example.garage.dto.SellerDto>")
+                .set("items", items);
+        // When
+        var result = typeResolver.resolveType(field, "sellers", "path", "Nested");
+        // Then
+        var expectedType = ParameterizedTypeName.get(
+                ClassName.get("java.util", "List"),
+                ClassName.get("com.example", "SellerDto"));
+        assertEquals(expectedType, result.getType());
+        assertEquals(1, result.getTasks().size());
+        assertEquals("SellerDto", result.getTasks().getFirst().getClassName());
+    }
+
+    @Test
+    void resolveType_arrayWithScalarItemsAndXJavaType_itemsTypeWins() {
+        // Given: the array-level pin says List<Long>, but items resolve to Integer
+        var items = objectMapper.createObjectNode()
+                .put("type", "integer");
+        var field = objectMapper.createObjectNode()
+                .put("type", "array")
+                .put("x-java-type", "java.util.List<java.lang.Long>")
+                .set("items", items);
+        // When
+        var result = typeResolver.resolveType(field, "field", "path", "Nested");
+        // Then
+        var expectedType = ParameterizedTypeName.get(
+                ClassName.get("java.util", "List"),
+                ClassName.bestGuess("Integer"));
+        assertEquals(expectedType, result.getType());
+        assertTrue(result.getTasks().isEmpty());
+    }
+
+    @Test
+    void resolveType_objectWithPropertiesAndXJavaType_nestedClassWins() {
+        // Given: the pin points to an external class, but the field has its own properties
+        var field = objectMapper.createObjectNode()
+                .put("type", "object")
+                .put("x-java-type", "com.example.garage.dto.ExternalDto");
+        var props = field.putObject("properties");
+        props.putObject("name").put("type", "string");
+        // When
+        var result = typeResolver.resolveType(field, "field", "path", "NestedObject");
+        // Then
+        assertEquals(ClassName.get("com.example", "NestedObject"), result.getType());
+        assertEquals(1, result.getTasks().size());
+        assertEquals("NestedObject", result.getTasks().getFirst().getClassName());
+    }
+
+    @Test
+    void resolveType_objectWithAdditionalPropertiesRefAndXJavaType_refWins() {
+        // Given: the pin points to the source-service class, but the additionalProperties $ref wins
+        var refSchema = objectMapper.createObjectNode()
+                .put("type", "object")
+                .put("description", "seller");
+        context.getAllSchemas().put("com.example.garage.dto.SellerDto", refSchema);
+        var additionalProperties = objectMapper.createObjectNode()
+                .put("$ref", "#/components/schemas/com.example.garage.dto.SellerDto");
+        var field = objectMapper.createObjectNode()
+                .put("type", "object")
+                .put("x-java-type", "java.util.Map<java.lang.String, com.example.garage.dto.SellerDto>")
+                .set("additionalProperties", additionalProperties);
+        // When
+        var result = typeResolver.resolveType(field, "field", "path", "Nested");
+        // Then
+        var expectedType = ParameterizedTypeName.get(
+                ClassName.get("java.util", "Map"),
+                ClassName.bestGuess("String"),
+                ClassName.get("com.example", "SellerDto"));
+        assertEquals(expectedType, result.getType());
+        assertEquals(1, result.getTasks().size());
+        assertEquals("SellerDto", result.getTasks().getFirst().getClassName());
+    }
+
+    @Test
     void resolveType_overrideTakesPrecedenceOverXJavaType() {
         // Given
         context.getTypeOverrides().put("some.path.field", "java.time.Instant");

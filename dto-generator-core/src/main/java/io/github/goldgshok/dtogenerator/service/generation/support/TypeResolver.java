@@ -49,9 +49,11 @@ public class TypeResolver {
                     List.of(new GenerationTask(nestedName, null, field, null)));
         }
 
-        // 4. Resolve type from x-java-type schema extension
+        // 4. Resolve type from x-java-type schema extension. Ignored for structured fields:
+        // the schema structure ($ref, enum, array items, object properties) wins, so nested
+        // fields reference the generated classes instead of the source-service ones
         var xJavaType = field.get(X_JAVA_TYPE);
-        if (xJavaType != null && xJavaType.isTextual() && !xJavaType.asText().isBlank()) {
+        if (xJavaType != null && xJavaType.isTextual() && !xJavaType.asText().isBlank() && !hasOwnStructure(field)) {
             return new TypeResolution(TypeNameParser.parse(xJavaType.asText(), fieldPath), List.of());
         }
 
@@ -95,6 +97,18 @@ public class TypeResolver {
 
     private boolean isEnum(@Nonnull JsonNode field) {
         return field.has("enum") && field.get("enum").size() > 1;
+    }
+
+    private boolean hasOwnStructure(@Nonnull JsonNode field) {
+        if (field.has("$ref") || isEnum(field)) {
+            return true;
+        }
+        return switch (getType(field)) {
+            case "array" -> field.hasNonNull("items");
+            case "object" -> !field.path("properties").isEmpty()
+                    || field.path("additionalProperties").isObject();
+            default -> false;
+        };
     }
 
     @Nonnull

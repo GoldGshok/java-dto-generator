@@ -107,22 +107,34 @@ class SchemaResolverTest {
         var typeSpecs = schemaResolver.generate(context);
         // Then
         Assertions.assertNotNull(typeSpecs);
-        // the DTO itself plus MultiFormatLocalDateTimeDeserializer for updateDate
-        Assertions.assertEquals(2, typeSpecs.size());
+        // the DTO itself, the nested SellerDto resolved via items $ref,
+        // and MultiFormatLocalDateTimeDeserializer for updateDate
+        Assertions.assertEquals(3, typeSpecs.size());
         var typeSpec = typeSpecs.stream()
                 .filter(ts -> "MaintenanceDto".equals(ts.name()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("MaintenanceDto was not generated"));
-        assertEquals(18, typeSpec.fieldSpecs().size());
+        assertEquals(19, typeSpec.fieldSpecs().size());
         assertEquals(
                 ParameterizedTypeName.get(
                         ClassName.get("java.util", "List"),
                         ClassName.get("java.lang", "Integer")),
                 fieldByName(typeSpec, "serviceTypesId").type(),
                 "Wrong type for field serviceTypesId");
+        assertEquals(
+                ParameterizedTypeName.get(
+                        ClassName.get("java.util", "List"),
+                        ClassName.get("target.test-output", "SellerDto")),
+                fieldByName(typeSpec, "sellers").type(),
+                "Wrong type for field sellers");
         assertEquals(TypeName.get(UUID.class), fieldByName(typeSpec, "carId").type(), "Wrong type for field carId");
         assertEquals(TypeName.get(Long.class), fieldByName(typeSpec, "actual").type(), "Wrong type for field actual");
         assertEquals(TypeName.get(LocalDateTime.class), fieldByName(typeSpec, "updateDate").type(), "Wrong type for field updateDate");
+        var sellerSpec = typeSpecs.stream()
+                .filter(ts -> "SellerDto".equals(ts.name()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("SellerDto was not generated"));
+        assertEquals(2, sellerSpec.fieldSpecs().size());
     }
 
     @Test

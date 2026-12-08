@@ -19,6 +19,7 @@ public class JavaFileWriter {
         try {
             var path = outputDir == null ? Paths.get(DEFAULT_OUTPUT_DIR) : Paths.get(outputDir);
             var javaFile = JavaFile.builder(outputPackage, typeSpec)
+                    .skipJavaLangImports(true)
                     .indent("    ")
                     .build();
             javaFile.writeTo(path);

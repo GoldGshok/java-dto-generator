@@ -88,6 +88,14 @@
             },
             "x-java-type" : "java.util.List<java.lang.Integer>"
           },
+          "sellers" : {
+            "type" : "array",
+            "description" : "Sellers attached to the task",
+            "items" : {
+              "$ref" : "#/components/schemas/com.example.garage.dto.SellerDto"
+            },
+            "x-java-type" : "java.util.List<com.example.garage.dto.SellerDto>"
+          },
           "currencyCode" : {
             "type" : "string",
             "description" : "Currency code",
@@ -210,6 +218,25 @@
           "year" : 2026
         } ],
         "required" : [ "currencyCode", "deleted", "planned", "typeId", "updateTimestamp", "uuid", "weight", "year" ]
+      },
+      "com.example.garage.dto.SellerDto" : {
+        "title" : "SellerDto",
+        "type" : "object",
+        "properties" : {
+          "uuid" : {
+            "type" : "string",
+            "description" : "Seller ID",
+            "format" : "uuid",
+            "examples" : [ "21269dab-c40a-4d32-9a85-fdb4200ea423" ],
+            "x-java-type" : "java.util.UUID"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Seller name",
+            "x-java-type" : "java.lang.String"
+          }
+        },
+        "description" : "Seller message"
       },
       "com.example.garage.dto.TelemetryDto" : {
         "title" : "TelemetryDto",
