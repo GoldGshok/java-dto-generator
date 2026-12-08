@@ -1,3 +1,9 @@
+## [1.0.1] - 2026-12-08
+
+### Fixed
+
+- Prefer schema structure over x-java-type and drop java.lang imports
+
 ## [1.0.0] - 2026-12-02
 
 ### Added
